@@ -1,0 +1,1247 @@
+/* 에디터 UI 자체의 스타일. 최종 산출물 CSS와 무관하다 —
+   산출물은 iframe 안에서만 그려지므로 여기 규칙이 새어 들어갈 일이 없다. */
+
+/* 색은 예전 '페이퍼' 팔레트(#faf7f0 / #3b342c / #e2d8c6 계열)에서 가져왔다. */
+:root {
+  --bg:         #f3ede1;
+  --bg-rail:    #fbf8f1;
+  --bg-card:    #fdfbf6;
+  --bg-input:   #fdfbf6;
+  --bg-subtle:  #efe8da;
+  /* 섹션 머리 띠 전용. --bg-subtle(#efe8da)은 페이지 색(#f3ede1)과 거의 같아서
+     카드 위에 얹어도 '카드 밖이 비쳐 보이는' 것처럼 읽혔다. 페이지보다 밝고
+     카드(#fdfbf6)보다는 어두운 자리로 올려 셋이 서로 구분되게 한다. */
+  --bg-head:    #faf4e8;
+  --bg-hover:   #f8f4ec;
+  --line:       #e2d8c6;
+  --line-soft:  #ece4d6;
+  --text:       #3b342c;
+  --text-dim:   #7a6f5e;
+  --text-faint: #a1968a;
+  --accent:     #b25a4a;
+  --accent-soft:#f6ebe5;
+  --accent-line:#dcb3a6;
+  --warn:       #8a6d3b;
+  --warn-soft:  #f8f1de;
+  --warn-line:  #e0cfa5;
+  --danger:     #b2483c;
+  --radius:     10px;
+  --rail-w:     76px;
+  --shadow-sm:  0 1px 2px #3b342c0f, 0 1px 3px #3b342c0a;
+  --shadow-md:  0 4px 18px #3b342c1f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 "Pretendard", "Malgun Gothic", -apple-system, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ──────────────────────────────────────────── 레이아웃 */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  height: 100%;
+}
+
+/* ──────────────────────────────────────────── 좌측 세로 탭 */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 0;
+  background: var(--bg-rail);
+  border-right: 1px solid var(--line-soft);
+}
+
+.rail-brand {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: linear-gradient(140deg, #c26a52, #9d7a4a);
+  color: #fdfbf6;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+.rail-tab {
+  width: 60px;
+  padding: 9px 0 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: background .13s, color .13s;
+}
+
+.rail-tab svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rail-tab:hover { background: var(--bg-subtle); color: var(--text-dim); }
+
+.rail-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+
+.rail-export {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: border-color .13s, color .13s, box-shadow .13s;
+}
+
+.rail-export svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.rail-export:not(:disabled):hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.rail-export:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ──────────────────────────────────────────── 패널 */
+
+.stage {
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.panel { display: none; }
+.panel.is-active { display: block; }
+
+.panel-head {
+  padding: 30px 34px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-rail);
+}
+
+.panel-head h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.panel-head p {
+  margin: 4px 0 0;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+
+.panel-body {
+  padding: 24px 34px 60px;
+  max-width: 1080px;
+}
+
+/* 프리뷰와 설정을 나란히 두는 탭(UI · Theme edit)만 넓게 쓴다. 한 열짜리 탭은
+ * 1080px 이 읽기 좋은 폭이라 그대로 둔다.
+ * 460(프리뷰) + 16(간격) + 710(설정) + 68(좌우 여백) = 1254 */
+.panel-body-wide { max-width: 1254px; }
+
+/* 프리뷰를 왼쪽에 붙여 두고 설정을 오른쪽에 쌓는다. 위아래로 두면 값 하나 만질
+ * 때마다 프리뷰를 보려고 위로 스크롤해야 한다. 프리뷰 칸은 sticky 로 따라온다. */
+.workspace {
+  display: grid;
+  /* 프리뷰는 460px 까지만 넓어지고, 좁아질 때는 한 행의 40% 를 넘지 않는다.
+   * 460px 고정으로 두면 창이 좁아질 때 프리뷰가 자리를 안 내놔서 설정 칸이
+   * 200px 아래로 짜부라진다. */
+  grid-template-columns: minmax(0, min(460px, 40%)) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.work-preview {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  /* 프리뷰가 화면보다 길어지면(꺼진 탭까지 보기 + 탭 10개) 이 칸만 스크롤한다.
+     iframe 안에는 스크롤을 두지 않는다는 원칙은 그대로다. */
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+}
+
+/* 설정 칸을 크기 컨테이너로 선언한다. 안쪽 규칙(scope 표 2열, 폼 라벨 붙이기)은
+ * 화면 폭이 아니라 이 칸의 폭 때문에 깨지므로, 미디어 쿼리 대신 컨테이너 쿼리로
+ * 이 칸을 재게 한다. 그래야 프리뷰와 나란히 놓여 칸이 좁아진 상황도 알아챈다. */
+.work-panels {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  /* 박스가 화면 끝까지 늘어나면 한 줄이 너무 길어 읽기 나쁘다. 여기서 멈춘다.
+   * 710px 은 프리셋 카드가 한 줄에 3개로 떨어지는 폭이다(그리드 664px, 카드 215px).
+   * 이보다 넓어지면 4개가 들어가면서 카드가 작아지고 설명글이 더 접힌다. */
+  max-width: 710px;
+  container-type: inline-size;
+  container-name: panels;
+}
+
+/* 2열을 유지할 폭이 안 되면 다시 위아래로 쌓는다. 설정 칸 안쪽은 컨테이너 쿼리로
+ * 자기 폭을 보고 알아서 접히므로, 여기서는 '프리뷰와 나란히 놓을 만한 폭인가'
+ * 만 판단하면 된다. */
+@media (max-width: 800px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+
+  .work-preview {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.placeholder {
+  padding: 60px 0;
+  color: var(--text-faint);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* ──────────────────────────────────────────── 드롭존 */
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 46px 24px;
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  background: var(--bg-rail);
+  color: var(--text-dim);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.dropzone.is-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone-icon {
+  width: 30px; height: 30px;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  opacity: .55;
+}
+
+.dropzone strong { color: var(--text); font-size: 14px; font-weight: 600; }
+.dropzone span { font-size: 12px; color: var(--text-faint); }
+
+.dropzone code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  font-size: 11px;
+}
+
+.dropzone.is-busy { pointer-events: none; opacity: .55; }
+
+/* ──────────────────────────────────────────── 파일 결과 */
+
+.source-result { margin-top: 20px; display: grid; gap: 18px; }
+
+.file-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.file-card-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+
+.file-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-meta { color: var(--text-faint); font-size: 11.5px; }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 10px;
+}
+
+/* 숫자와 라벨을 같은 줄에 놓아 카드 높이를 절반으로 줄인다. */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat b {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span { color: var(--text-faint); font-size: 11.5px; }
+
+.sync-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .sync-grid { grid-template-columns: 1fr; }
+}
+
+.sync-card {
+  padding: 15px 16px 17px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.sync-card h2 {
+  margin: 0 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.sync-card h2 em {
+  margin-left: 5px;
+  font-style: normal;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  font-size: 12px;
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+.chip-name.is-blank { color: var(--text-faint); font-style: italic; }
+
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px #3b342c26 inset;
+}
+
+.chip-count {
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ──────────────────────────────────────────── 경고 */
+
+.warn-box {
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  padding: 11px 15px;
+}
+
+.warn-box summary {
+  cursor: pointer;
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.warn-box summary em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.warn-box ul {
+  margin: 10px 0 2px;
+  padding-left: 18px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.warn-box li { margin-bottom: 3px; }
+
+/* ──────────────────────────────────────────── 공통 컨트롤 */
+
+.btn {
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color .13s, background .13s;
+}
+
+.btn:hover { border-color: var(--accent-line); background: var(--bg-hover); }
+
+.btn-ghost { background: transparent; color: var(--text-dim); }
+.btn-ghost:hover { color: var(--text); background: var(--bg-subtle); }
+
+/* 파일을 끌어다 놓을 수 있는 버튼 위에 파일이 올라와 있을 때. */
+.btn.is-over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+/* ──────────────────────────────────────────── 블록 · 폼 */
+
+/* Info 탭: TITLE 과 TAB 을 2:1 로 나란히 둔다. TAB 은 이름·개수·스위치뿐이라
+ * 넓을 필요가 없다. 좁아지면 위아래로 쌓는다(아래 @container). */
+.info-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  /* 두 블록의 높이를 늘 같게 둔다. 내용이 짧은 쪽이 긴 쪽 높이까지 늘어난다. */
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+.info-pair > .block { margin-bottom: 0; }
+
+.block {
+  padding: 20px 22px 22px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 섹션 제목은 카드 맨 위를 가로지르는 띠다.
+   왼쪽에 붙은 작은 글씨로는 어디서 구역이 바뀌는지 눈에 안 들어온다. scope 표의
+   머리 줄(.scope-head)과 같은 색·같은 성격이라 화면 안에서 '여기부터 다른 묶음'
+   이라는 신호가 하나로 읽힌다.
+
+   여백을 음수로 당겨 카드 안쪽 여백(20px 22px)을 지우고 카드 폭을 꽉 채운다.
+   위쪽 두 모서리만 둥글리는 이유는 카드에 overflow 가 없어서, 각진 띠를 그대로
+   두면 둥근 카드 모서리 밖으로 삐져나오기 때문이다(테두리 1px 을 뺀 9px). */
+.block-title {
+  margin: -20px -22px 16px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 9px 9px 0 0;
+  background: var(--bg-head);
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* 제목과 버튼을 한 줄에 놓던 묶음은 위아래로 쌓는다. 가로로 두면 띠가 버튼 폭만큼
+   짧아져서 다른 카드의 띠와 길이가 어긋난다. 버튼은 띠를 따라 가운데로 맞춘다. */
+.block-head { margin-bottom: 14px; }
+.block-head .block-actions { justify-content: center; }
+/* 버튼을 .block-actions 로 묶지 않고 하나만 둔 묶음(Info 의 '인물 추가')도 같이
+   가운데로. 이것만 왼쪽에 붙어 있으면 띠만 가운데인 꼴이 된다. */
+.block-head > .btn { display: block; margin: 0 auto; }
+
+.block-title em {
+  margin-left: 5px;
+  font-style: normal;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.character-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.character-bar .block-actions {
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.character-bar .btn { white-space: nowrap; }
+
+@media (max-width: 620px) {
+  .character-bar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .character-bar .block-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.field { margin-bottom: 15px; }
+.field:last-child { margin-bottom: 0; }
+
+.field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.input {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.input::placeholder { color: var(--text-faint); }
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input-sm { padding: 4px 8px; font-size: 12px; }
+
+.input-hex { font-variant-numeric: tabular-nums; }
+
+.input.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px #b2483c1a;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.card-preview {
+  margin: 12px 0 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.card-preview img {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+}
+
+/* ──────────────────────────────────────────── 행 목록 */
+
+.row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.row-head,
+.row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px;
+}
+
+.row-head {
+  padding: 6px 11px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.row + .row { border-top: 1px solid var(--line-soft); }
+.row:nth-child(odd) { background: #fffdfa; }
+
+/* 한 캐릭터는 언제나 한 행이다. 좁아지면 쌓지 않고 칸이 같이 줄어든다
+   (minmax 의 최소값이 0 이라 내용 폭 때문에 넘치지 않는다). */
+.row-grid-char { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 116px 84px; }
+.row-grid-tab  { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+.row-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+.row-name .input,
+.row-image .input { min-width: 0; }
+
+.row-meta { justify-content: flex-end; }
+.align-end { text-align: right; }
+
+/* 이미지가 없어도 칸은 남긴다. 빼면 이름 입력칸 시작점이 행마다 어긋난다. */
+.avatar-slot {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1px dashed var(--line);
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.avatar-slot.has-image { border-style: solid; border-color: var(--line); }
+.avatar-slot.is-error { border-color: var(--danger); background: #fff1f0; }
+
+.avatar-prev {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.avatar-slot.has-image .avatar-prev { opacity: 1; }
+
+/* 이름 왼쪽 색칩이 곧 컬러 피커다. 클릭하면 네이티브 색 선택기가 열린다. */
+.dot-picker {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  padding: 0;
+  border: 1px solid #3b342c2e;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dot-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.dot-picker::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.dot-picker::-moz-color-swatch { border: 0; border-radius: 50%; }
+
+.row-tab-name { font-size: 13px; font-weight: 550; }
+
+.row-raw,
+.row-flag {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.row-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-btn:hover { background: var(--accent-soft); color: var(--danger); }
+
+/* ──────────────────────────────────────────── 프리뷰 · 프리셋 */
+
+/* 높이는 js/panels/preview-frame.js 가 내용에 맞춰 inline 으로 덮어쓴다.
+ * 여기 값은 그때까지, 그리고 측정이 실패했을 때의 기본값이다. */
+.preview-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.preset {
+  display: grid;
+  gap: 2px;
+  padding: 10px 11px 12px;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .13s, box-shadow .13s;
+}
+
+.preset:hover { border-color: var(--accent-line); }
+
+.preset.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.preset-swatches { display: flex; gap: 4px; margin-bottom: 7px; }
+
+.preset-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid #3b342c1f;
+}
+
+.preset-name { font-size: 13px; font-weight: 600; }
+
+.preset-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-faint);
+}
+
+/* 레이아웃 프리셋은 색이 아니라 모양을 보여줘야 해서 줄 모형을 그린다. */
+.preset-mock {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid #3b342c1f;
+  border-radius: 5px;
+}
+
+.preset-mock-dot { width: 14px; height: 14px; flex: none; background: #88888866; }
+.preset-mock-lines { display: grid; gap: 3px; flex: 1; }
+
+.preset-mock-lines i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: #88888855;
+}
+
+.preset-mock-lines i:last-child { width: 58%; }
+
+/* 프리셋 줄 끝의 'json 불러오기' 칸.
+ *
+ * 프리셋과 같은 크기·같은 자리에 서야 '이 줄에서 고르는 것 중 하나' 로 읽힌다.
+ * 다만 테두리를 점선으로 둬서 미리 만들어 둔 프리셋과는 성격이 다르다는 것을
+ * 보인다 — 여기만 누르면 파일 고르기 창이 뜬다. 불러온 테마로 편집 중이면
+ * 켜진 칸이 되므로 그때는 실선으로 돌아온다. */
+.preset-import { border-style: dashed; }
+.preset-import.is-active { border-style: solid; }
+
+.preset-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 5px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.preset-import:hover .preset-plus { border-color: var(--accent-line); color: var(--accent); }
+.preset-import.is-active .preset-plus { border-style: solid; border-color: var(--accent-line); color: var(--accent); }
+
+/* json 파일을 카드 위로 가져왔을 때 클릭과 다른 입력 경로임을 분명히 보인다. */
+.preset-import.is-over {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.preset-import.is-over .preset-plus {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.block-actions { display: flex; gap: 8px; }
+
+/* ──────────────────────────────────────────── 테마 편집 폼 */
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(118px, 1fr) 2fr;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+}
+
+.form-row + .form-row { border-top: 1px solid var(--line-soft); }
+
+.form-label { font-size: 12.5px; color: var(--text-dim); }
+
+/* 행 묶음 사이 선. 바로 뒤 행은 `.form-row + .form-row` 가 아니라 윗선이 없다. */
+.form-group-break {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.form-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* .input 의 width:100% 를 푼다. 그대로 두면 셀렉트가 줄을 통째로 차지해서,
+ * 뒤에 오는 크기 입력칸(제목 폰트의 28px)이 다음 줄로 밀린다. flex 로 남는
+ * 자리를 채우게 하면 컨트롤이 하나뿐인 행의 모습은 지금과 같다. */
+/* 기준폭을 0 으로 둔다. auto 로 두면 셀렉트의 내용 폭이 줄을 거의 다 채워서,
+ * 뒤에 오는 `px` 라벨 같은 작은 조각이 혼자 다음 줄로 밀린다. 0 이면 셀렉트가
+ * 나머지 컨트롤을 먼저 앉히고 남는 자리를 차지한다. */
+.form-controls select.input { width: auto; min-width: 0; flex: 1 1 0; }
+.form-controls .form-unit { flex: none; }
+
+/* 폰트 셀렉트 오른쪽에 [B] [I] 를 붙인다. 셀렉트가 남는 폭을 차지한다. */
+/* 버튼 높이를 셀렉트에 맞춰 늘인다(stretch). 한 줄에서 키가 달라 보이지 않게. */
+.font-stack { display: flex; align-items: stretch; gap: 6px; flex: 1 1 0; min-width: 0; }
+.font-stack .style-toggle { height: auto; min-height: 28px; aspect-ratio: 1; width: auto; }
+.font-stack select.input { width: auto; min-width: 0; flex: 1 1 0; }
+.style-toggles { display: flex; gap: 6px; flex: none; }
+
+.style-toggle {
+  width: 30px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-input);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .13s, background .13s, color .13s;
+}
+.style-toggle.is-bold { font-weight: 700; }
+.style-toggle.is-italic { font-style: italic; font-family: Georgia, serif; }
+.style-toggle:hover { border-color: var(--accent-line); background: var(--bg-hover); color: var(--text); }
+.style-toggle[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.style-toggle:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+
+.save-row .form-controls { flex-wrap: nowrap; }
+.save-row #edit-name { width: auto; min-width: 0; flex: 1 1 auto; }
+.save-row #edit-save { flex: none; }
+
+/* 모양이 같은 짧은 항목들을 한 행에 나란히 둔다. 좁아지면 칸 수가 줄어든다.
+   라벨은 컨트롤 위로 올린다 — 옆에 두면 한 칸에 라벨과 입력이 다 들어가지 않는다. */
+.color-triple {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px 10px;
+  padding: 7px 0;
+}
+
+.color-triple + .form-row { border-top: 1px solid var(--line-soft); }
+
+.mini-field { display: grid; gap: 3px; min-width: 0; }
+.mini-label { font-size: 12px; color: var(--text-dim); }
+.mini-field .color-control { min-width: 0; }
+.mini-field .input-hex { width: auto; min-width: 0; flex: 1 1 auto; }
+
+.form-unit { font-size: 11px; color: var(--text-faint); }
+
+/* main / 그 외 를 두 열로 나란히 둬야 두 값을 비교하며 맞출 수 있다. */
+.scope-table {
+  margin-top: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* minmax 의 최소값이 0 이어야 한다. 컨트롤이 좁은 칸에서도 표 밖으로 삐져나가지
+ * 않도록 라벨 칸도 같이 줄여 값 칸에 자리를 넘긴다. */
+.scope-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.5fr) minmax(0, 1.3fr) minmax(0, 1.3fr);
+  gap: 10px;
+  align-items: center;
+  padding: 6px 12px;
+}
+
+.scope-row + .scope-row { border-top: 1px solid var(--line-soft); }
+
+.scope-head {
+  background: var(--bg-head);
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+
+.scope-label { font-size: 12.5px; color: var(--text-dim); }
+
+.scope-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.input-num { width: 60px; }
+
+/* 위아래 화살표를 늘 보이게 둔다. 크롬 기본값은 마우스를 올렸을 때만 나타나서,
+ * 여기가 눌러서 올리고 내릴 수 있는 칸이라는 걸 모르면 끝까지 모른다.
+ * 평소에는 흐리게, 올리거나 포커스가 가면 또렷해지는 정도로만 반응한다.
+ * 화살표 칸은 opacity 와 무관하게 늘 자리를 차지하므로 숫자가 가려지지 않는다. */
+.input-num::-webkit-inner-spin-button,
+.input-num::-webkit-outer-spin-button {
+  opacity: .42;
+  transition: opacity .12s;
+}
+
+.input-num:hover::-webkit-inner-spin-button,
+.input-num:focus::-webkit-inner-spin-button,
+.input-num:hover::-webkit-outer-spin-button,
+.input-num:focus::-webkit-outer-spin-button {
+  opacity: .9;
+}
+select.input { cursor: pointer; }
+
+.color-control { display: inline-flex; align-items: center; gap: 5px; }
+.color-control .input-hex { width: 88px; }
+
+/* '대사창 배경' 칸의 색 피커를 한 줄에 둔다. 이 블록은 .color-control 규칙보다
+ * 뒤에 있어야 hex 폭을 덮어쓸 수 있다. */
+.bg-control {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.bg-control .color-control { min-width: 0; flex: 1 1 auto; }
+.bg-control .input-hex { width: auto; min-width: 0; flex: 1 1 auto; }
+
+/* 두상 배경색: 드롭다운 아래에 '직접 선택' 칸(색 + 투명도)을 받친다. */
+.avatar-bg-control { display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 0; }
+.avatar-bg-control > select.input { width: 100%; }
+.avatar-bg-custom { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.avatar-bg-custom[hidden] { display: none; }
+.avatar-bg-custom .color-control { min-width: 0; flex: 1 1 auto; }
+.avatar-bg-custom .input-hex { width: auto; min-width: 0; flex: 1 1 auto; }
+.avatar-bg-custom .form-unit { flex: none; }
+
+/* 라벨을 컨트롤 옆에 최대한 오래 붙여 둔다. 760px 에서 쌓기 시작하면 항목마다
+ * 두 줄이 되어 Theme edit 이 한없이 길어진다. 진짜로 안 들어갈 때만 쌓는다. */
+@container panels (max-width: 500px) {
+  .form-row { grid-template-columns: 1fr; }
+
+  .save-row .form-controls { flex-wrap: wrap; }
+  .save-row #edit-name { flex-basis: 100%; }
+}
+
+/* scope 표는 넓을 때 Main / 그 외 를 나란히 둔다. 좁은 화면에서도 두 칸을 억지로
+ * 유지하면 긴 선택지와 입력칸이 서로 먹어 들어가므로, 아래 컨테이너 쿼리에서
+ * scope 자체를 세로로 쌓는다. */
+@container panels (max-width: 620px) {
+  .info-pair { grid-template-columns: minmax(0, 1fr); }
+
+  .scope-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .scope-label { grid-column: 1; }
+
+  /* 헤더는 두 열을 전제로 한 구조라 숨기고, 각 값 칸에 scope 이름을 반복한다.
+   * 이렇게 해야 항목이 길게 이어져도 어느 값이 Main / 그 외인지 놓치지 않는다. */
+  .scope-head { display: none; }
+  .scope-cell { min-width: 0; }
+  .scope-row:not(.scope-head) .scope-cell::before {
+    flex: 0 0 100%;
+    width: 100%;
+    color: var(--text-faint);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .03em;
+  }
+  .scope-row:not(.scope-head) .scope-cell:nth-child(2)::before { content: 'Main'; }
+  .scope-row:not(.scope-head) .scope-cell:nth-child(3)::before { content: '그 외'; }
+
+  /* 칸이 더 좁아져도 자식의 min-content 폭이 표를 다시 넓히지 않게 한다. */
+  .scope-cell .choice-list { min-width: 0; max-width: 100%; }
+  .scope-cell .choice { min-width: 0; max-width: 100%; }
+  .scope-cell .color-control { min-width: 0; }
+  .scope-cell .color-control .input-hex { width: auto; min-width: 0; flex: 1 1 auto; }
+
+}
+
+/* ──────────────────────────────────────────── 선택 목록 */
+
+/* 셋 중 하나를 고르는 목록. 칸 하나가 통째로 누를 수 있는 버튼이다.
+
+   세로로 쌓는다. 항목마다 딸린 칸이 붙기 때문이다 — '보이기' 에는 두상 프레임
+   셀렉트, '특수문자' 에는 넣을 글자. 이 목록이 들어가는 자리는 Main / 그 외 로
+   반씩 나뉜 좁은 칸이라, 가로로 늘어놓으면 그 칸들 때문에 글자가 눌려 줄바꿈된다.
+   세로로 쌓으면 딸린 칸이 어느 선택에 붙은 것인지도 한눈에 보인다. */
+.choice-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-input);
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+
+.choice:hover { background: var(--bg-hover); }
+
+/* 반드시 [type=radio] 로 좁혀야 한다. `.choice input` 으로 두면 같은 줄에 있는
+   특수문자 입력칸까지 폭 0 · 투명으로 만들어 화면에서 사라진다. */
+.choice input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.choice-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--bg-card);
+  transition: background .12s, box-shadow .12s;
+}
+
+/* 한 줄에 나란히 설 때 글자가 잘리느니 칸이 늘어나는 편이 낫다. 잘린 '숨기…' 는
+   무엇인지 알 수 없지만, 칸이 조금 커진 것은 아무도 신경 쓰지 않는다. */
+.choice-label {
+  flex: none;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* 항목에 딸린 칸(프레임 셀렉트 · 글자 입력칸). 라벨 안에 있으므로 눌러도 그
+   항목이 같이 켜진다. 남는 자리를 전부 먹게 두면 줄 높이가 나머지와 맞는다.
+   기준폭 0 이 중요하다 — auto 면 칸의 기본 폭(약 170px)이 바닥으로 깔려,
+   Main / 그 외 로 반씩 나뉜 좁은 칸에서 줄 밖으로 삐져나간다. */
+.choice-field {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 34px;
+  margin-left: auto;
+}
+
+/* 잠긴 프레임 셀렉트. '보이기' 가 아닐 때는 고를 수 없다 — 두상을 안 그리는데
+   모양만 고르게 두면 골라 놓고 아무 변화가 없어 더 헷갈린다. 눌러도 라벨이
+   반응하지 않으므로(브라우저가 잠긴 칸의 마우스 이벤트를 막는다) 흐리게 만들어
+   지금은 누를 수 없다는 것을 보인다. */
+.choice-field:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+/* scope 표 칸은 기본이 가로 배치라 세로 목록이 눌린다. 칸을 통째로 내준다. */
+.scope-cell .choice-list { flex: 1 1 100%; }
+
+.choice input[type="radio"]:checked + .choice-mark {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2.5px var(--bg-card);
+}
+
+.choice:has(input[type="radio"]:checked) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.choice:has(input[type="radio"]:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ──────────────────────────────────────────── 스위치 */
+
+.switch { flex: none; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch.is-disabled { opacity: .4; cursor: not-allowed; }
+
+.switch-track {
+  display: block;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background .15s;
+  position: relative;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s;
+}
+
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track::after { transform: translateX(16px); }
+
+.switch input:focus-visible + .switch-track {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ──────────────────────────────────────────── 토스트 */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  z-index: 50;
+}
+
+.toast.is-error {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--danger);
+}
